@@ -10,7 +10,7 @@ export function errorHandler(err, req, res, next) {
   let errors = null;
 
   // Handle Mongoose Validation Error
-  if (err.name === 'ValidationError') {
+  if (err.name === 'ValidationError') { 
     statusCode = 400;
     message = 'Validation Error';
     errors = Object.values(err.errors).map((e) => e.message);
