@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
-
+// importing the sockiet for qr
 const isBrowser = typeof window !== 'undefined';
 const API_BASE = isBrowser ? '/api' : 'http://localhost:5000/api';
 const SOCKET_URL = isBrowser ? window.location.origin : 'http://localhost:5000';
