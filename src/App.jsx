@@ -44,16 +44,16 @@ export default function App() {
   const [tokens, setTokens] = useState(() => getStoredUserTokens());
   const [theme, setTheme] = useState(() => getStoredTheme());
   
-  const [activeTab, setActiveTab] = useState('explore'); // 'explore', 'tokens', 'admin'
+  const [activeTab, setActiveTab] = useState('explore'); // 'explore', 'tokens', 'admin'.
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   
   const [venueModal, setVenueModal] = useState(null);
   const [bookingModal, setBookingModal] = useState(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [infoModalTab, setInfoModalTab] = useState(null); // 'faq', 'contact', 'terms'
+  const [infoModalTab, setInfoModalTab] = useState(null); // 'faq', 'contact', 'terms'.
   const [showScannerModal, setShowScannerModal] = useState(false);
-  const [verificationRef, setVerificationRef] = useState(null); // QR pass reference (token number or hash)
+  const [verificationRef, setVerificationRef] = useState(null); // QR pass reference (token number or hash).
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
   
   // Auth state
@@ -66,7 +66,7 @@ export default function App() {
     }
   });
 
-  // Server & Realtime Connection State
+  // Server & Realtime Connection State.
   const [isServerConnected, setIsServerConnected] = useState(false);
   const [notifications, setNotifications] = useState([
     {
