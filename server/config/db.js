@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-
 /**
  * MongoDB Atlas & Local Database Connection Manager
  * Manages resilient Mongoose connections, event listeners, and clean shutdown.
