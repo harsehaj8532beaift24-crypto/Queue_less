@@ -34,6 +34,7 @@ export async function bookToken({
   priorityCategory = 'Regular',
   priorityStatus = null,
   userId = null,
+  
 }) {
   // 1. Concurrency-Safe: Atomically increment queue tokenSequence
   const queue = await Queue.findOneAndUpdate(
