@@ -14,6 +14,7 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      
       '/socket.io': {
         target: 'http://localhost:5000',
         ws: true,
@@ -24,6 +25,7 @@ export default defineConfig({
       ignored: ['**/*.zip', '**/node_modules/**', '**/.git/**'],
     },
   },
+  
   build: {
     chunkSizeWarningLimit: 600,
     rollupOptions: {
