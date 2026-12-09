@@ -9,6 +9,7 @@ export async function calculateWaitTimePrediction({
   businessId,
   serviceId,
   peopleAhead = 0,
+  
   activeCounters = 1,
   defaultServiceMinutes = 10,
   peakMultiplier = 1.0,
