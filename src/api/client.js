@@ -10,8 +10,25 @@ const configuredSocketUrl =
     ? String(import.meta.env.VITE_SOCKET_URL).trim().replace(/\/+$/, '')
     : '';
 
-const API_BASE = configuredApiUrl || (isBrowser ? '/api' : 'http://localhost:5000/api');
-const SOCKET_URL = configuredSocketUrl || (isBrowser ? window.location.origin : 'http://localhost:5000');
+const API_BASE = configuredApiUrl
+  ? `${configuredApiUrl.replace(/\/api$/i, '')}/api`
+  : (isBrowser ? '/api' : 'http://localhost:5000/api');
+const SOCKET_URL = configuredSocketUrl || (configuredApiUrl
+  ? configuredApiUrl.replace(/\/api$/i, '')
+  : (isBrowser ? window.location.origin : 'http://localhost:5000'));
+
+function ensureBackendConfigured() {
+  if (import.meta.env?.PROD && !configuredApiUrl) {
+    throw new Error('Backend URL missing. Set VITE_API_URL in Vercel and redeploy.');
+  }
+}
+
+async function readApiResponse(res) {
+  if (!res.headers.get('content-type')?.includes('application/json')) {
+    throw new Error(`Backend returned a non-JSON response (HTTP ${res.status}). Check VITE_API_URL and backend deployment.`);
+  }
+  return res.json();
+}
 
 function getAuthHeaders() {
   const isOfficeRoute = isBrowser && window.location.pathname.startsWith('/office');
@@ -20,12 +37,12 @@ function getAuthHeaders() {
     : localStorage.getItem('queueless_auth_token');
   return {
     'Content-Type': 'application/json',
-    'ngrok-skip-browser-warning': 'true',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
 async function request(endpoint, options = {}) {
+  ensureBackendConfigured();
   const url = `${API_BASE}${endpoint}`;
   const config = {
     ...options,
@@ -37,19 +54,8 @@ async function request(endpoint, options = {}) {
 
   try {
     const res = await fetch(url, config);
-    const rawText = await res.text();
-    let data = {};
-    if (rawText) {
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        throw new Error(`Invalid server response (${res.status}). Check VITE_API_URL configuration.`);
-      }
-    }
+    const data = await readApiResponse(res);
     if (!res.ok) {
-      if (res.status === 405) {
-        throw new Error('Backend API not connected (HTTP 405). Set VITE_API_URL to your live backend URL in Vercel Environment Variables and redeploy.');
-      }
       throw new Error(data.message || `HTTP ${res.status}: ${res.statusText}`);
     }
     return data;
@@ -245,12 +251,12 @@ function getOfficeAuthHeaders() {
   const token = localStorage.getItem('queueless_office_token');
   return {
     'Content-Type': 'application/json',
-    'ngrok-skip-browser-warning': 'true',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
 async function officeRequest(endpoint, options = {}) {
+  ensureBackendConfigured();
   const url = `${API_BASE}${endpoint}`;
   const config = {
     ...options,
@@ -261,7 +267,7 @@ async function officeRequest(endpoint, options = {}) {
   };
 
   const res = await fetch(url, config);
-  const data = await res.json();
+  const data = await readApiResponse(res);
   if (!res.ok) {
     const err = new Error(data.message || `HTTP ${res.status}: ${res.statusText}`);
     err.status = res.status;

@@ -109,18 +109,7 @@ app.use('/api/office', officeRoutes);
 app.use('/api/customer', customerRoutes);
 app.use('/api/voice/webhook', voiceWebhookRoutes);
 
-// Serve built React frontend (dist/) when deployed as a unified Railway/Node service
-import fs from 'fs';
-const distDir = path.resolve(__dirname, '../dist');
-if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir));
-  app.get('*', (req, res, next) => {
-    if (req.originalUrl.startsWith('/api/')) return next();
-    res.sendFile(path.join(distDir, 'index.html'));
-  });
-}
-
-// Catch-all for undefined API routes
+// Catch-all for undefined routes
 app.use('*', (req, res) => {
   res.status(404).json({
     success: false,
@@ -141,7 +130,7 @@ async function startServer() {
     console.log('⏳ Connecting to MongoDB...');
     await connectDB();
 
-    server.listen(PORT, '0.0.0.0', () => {
+    server.listen(PORT, () => {
       console.log(`🚀 [Server] QueueLess API running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
       console.log(`🔗 [API Health] http://localhost:${PORT}/api/health`);
       startVoiceCallScheduler();
