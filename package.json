@@ -8,6 +8,7 @@
     "dev:client": "vite",
     "dev:server": "node server/server.js",
     "start": "node server/server.js",
+    "postinstall": "npm --prefix server install",
     "server:seed": "node server/seed/seed.js",
     "test": "npm --prefix server test",
     "server:test": "node server/tests/verify_system.js",
