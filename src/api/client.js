@@ -37,7 +37,15 @@ async function request(endpoint, options = {}) {
 
   try {
     const res = await fetch(url, config);
-    const data = await res.json();
+    const rawText = await res.text();
+    let data = {};
+    if (rawText) {
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(`Invalid server response (${res.status}). Check VITE_API_URL configuration.`);
+      }
+    }
     if (!res.ok) {
       throw new Error(data.message || `HTTP ${res.status}: ${res.statusText}`);
     }

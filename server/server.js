@@ -130,7 +130,7 @@ async function startServer() {
     console.log('⏳ Connecting to MongoDB...');
     await connectDB();
 
-    server.listen(PORT, () => {
+    server.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 [Server] QueueLess API running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
       console.log(`🔗 [API Health] http://localhost:${PORT}/api/health`);
       startVoiceCallScheduler();
