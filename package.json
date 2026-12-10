@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "start": "node server/server.js",
+    "railway:build": "npm install && npm --prefix server install && npm run build",
     "dev": "vite",
     "dev:client": "vite",
     "dev:server": "node server/server.js",

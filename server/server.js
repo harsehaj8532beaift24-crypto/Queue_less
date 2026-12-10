@@ -109,7 +109,18 @@ app.use('/api/office', officeRoutes);
 app.use('/api/customer', customerRoutes);
 app.use('/api/voice/webhook', voiceWebhookRoutes);
 
-// Catch-all for undefined routes
+// Serve built React frontend (dist/) when deployed as a unified Railway/Node service
+import fs from 'fs';
+const distDir = path.resolve(__dirname, '../dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get('*', (req, res, next) => {
+    if (req.originalUrl.startsWith('/api/')) return next();
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
+// Catch-all for undefined API routes
 app.use('*', (req, res) => {
   res.status(404).json({
     success: false,
