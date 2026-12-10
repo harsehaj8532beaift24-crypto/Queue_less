@@ -47,6 +47,9 @@ async function request(endpoint, options = {}) {
       }
     }
     if (!res.ok) {
+      if (res.status === 405) {
+        throw new Error('Backend API not connected (HTTP 405). Set VITE_API_URL to your live backend URL in Vercel Environment Variables and redeploy.');
+      }
       throw new Error(data.message || `HTTP ${res.status}: ${res.statusText}`);
     }
     return data;
