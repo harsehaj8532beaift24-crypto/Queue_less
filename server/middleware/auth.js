@@ -2,7 +2,6 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import { normalizeRole, getRoleTier, ROLES } from '../utils/roles.js';
-
 /**
  * Verify JWT Authentication Middleware
  */
