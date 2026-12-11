@@ -65,12 +65,58 @@ async function getOrCreateEtherealAccount() {
   return etherealPromise;
 }
 
+function createBrevoTransporter(apiKey) {
+  return {
+    async sendMail(mailOptions) {
+      const fromStr = mailOptions.from || '';
+      const match = fromStr.match(/^(?:"?([^"]*)"?\s)?<?([^>]+@[^>]+)>?$/);
+      const senderEmail = (match && match[2]) || process.env.EMAIL_FROM || process.env.SMTP_USER || 'noreply@queueless.local';
+      const senderName = (match && match[1]) || process.env.EMAIL_FROM_NAME || 'QueueLess';
+
+      const payload = {
+        sender: { name: senderName, email: senderEmail },
+        to: [{ email: mailOptions.to }],
+        subject: mailOptions.subject,
+        htmlContent: mailOptions.html || undefined,
+        textContent: mailOptions.text || undefined,
+      };
+
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'accept': 'application/json',
+          'api-key': apiKey,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.message || `Brevo API error (${res.status})`);
+        err.statusCode = res.status;
+        throw err;
+      }
+      return { messageId: data.messageId || `brevo-${Date.now()}` };
+    },
+  };
+}
+
 async function resolveTransporter({ allowDevFallback = false } = {}) {
   const cfg = getSmtpConfig();
   if (transportOverride) {
     return {
       transporter: transportOverride,
       transportMode: 'OVERRIDE',
+      fromEmail: cfg.fromEmail || cfg.user || 'noreply@queueless.local',
+      fromName: cfg.fromName || 'QueueLess',
+    };
+  }
+  const brevoApiKey = (process.env.BREVO_API_KEY || '').trim();
+  if (brevoApiKey) {
+    return {
+      transporter: createBrevoTransporter(brevoApiKey),
+      transportMode: 'BREVO_HTTP',
       fromEmail: cfg.fromEmail || cfg.user || 'noreply@queueless.local',
       fromName: cfg.fromName || 'QueueLess',
     };
